@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinematic Christmas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+
+<style>
+/* ================= RESET ================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ================= BACKGROUND ================= */
+body {
+    background: radial-gradient(circle at center bottom, #1a2a3a 0%, #000000 70%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    perspective: 1000px;
+    font-family: sans-serif;
+}
+
+/* ================= TREE ================= */
+.tree {
+    position: relative;
+    width: 25vmin;
+    height: 40vmin;
+    transform-style: preserve-3d;
+    animation: cinematicRotate 12s ease-in-out infinite alternate;
+    transform: rotateX(15deg);
+}
+
+/* ================= STAR ================= */
+.star {
+    position: absolute;
+    top: -3vmin;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 5vmin;
+    color: #ffd700;
+    filter: drop-shadow(0 0 12px #ffd700);
+    animation: starPulse 1.5s infinite alternate;
+    z-index: 100;
+}
+
+/* ================= TREE LIGHTS ================= */
+.tree_light {
+    position: absolute;
+    width: 1.5vmin;
+    height: 1.5vmin;
+    border-radius: 50%;
+    left: 50%;
+    transform:
+        translateX(-50%)
+        rotateY(calc(var(--rotate) * 1deg))
+        translateZ(var(--radius));
+    bottom: calc(var(--y) * 1%);
+    background: var(--color);
+    box-shadow: 0 0 15px var(--color);
+    animation: twinkle 2.5s ease-in-out infinite;
+}
+
+/* ================= TEXT ================= */
+.message {
+    font-family: 'Mountains of Christmas', cursive;
+    font-size: 6vmin;
+    color: white;
+    margin-top: 5vmin;
+    text-shadow:
+        0 0 10px #ff0000,
+        0 0 20px #ff0000,
+        0 0 40px #ff0000;
+    animation: textGlow 2s ease-in-out infinite alternate;
+    z-index: 200;
+}
+
+/* ================= SNOW ================= */
+.snowflake {
+    position: fixed;
+    top: -10px;
+    color: white;
+    pointer-events: none;
+    animation: fall linear forwards;
+    z-index: 50;
+}
+
+.snowflake.far {
+    opacity: 0.3;
+    filter: blur(1px);
+}
+
+/* ================= FOG ================= */
+.fog {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.08), transparent 70%);
+    pointer-events: none;
+    animation: fogMove 12s ease-in-out infinite alternate;
+    z-index: 40;
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes cinematicRotate {
+    from { transform: rotateX(15deg) rotateY(-20deg); }
+    to   { transform: rotateX(15deg) rotateY(20deg); }
+}
+
+@keyframes starPulse {
+    from { transform: translateX(-50%) scale(1); opacity: 1; }
+    to   { transform: translateX(-50%) scale(1.2); opacity: 0.8; }
+}
+
+@keyframes twinkle {
+    0%,100% { opacity: 0.6; }
+    50% { opacity: 1; box-shadow: 0 0 25px var(--color); }
+}
+
+@keyframes textGlow {
+    from {
+        text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+        transform: scale(1);
+    }
+    to {
+        text-shadow: 0 0 30px #ff3333, 0 0 60px #ff0000;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh); }
+}
+
+@keyframes fogMove {
+    from { transform: translateX(-2%); }
+    to   { transform: translateX(2%); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TREE -->
+<div class="tree">
+    <div class="star">★</div>
+</div>
+
+<!-- MESSAGE -->
+<div class="message">Merry Christmas</div>
+
+<!-- FOG -->
+<div class="fog"></div>
+
+<script>
+/* ================= TREE GENERATION ================= */
+const tree = document.querySelector('.tree');
+const totalLights = 60;
+
+for (let i = 0; i < totalLights; i++) {
+    const light = document.createElement('div');
+    light.className = 'tree_light';
+
+    const y = (i / totalLights) * 100;
+    const rotate = i * 22;
+    const radius = (12 - (y / 100) * 12) + 'vmin';
+
+    const colors = ['#ff3b3b', '#2cff2c', '#ffd700', '#ffffff'];
+    const color = colors[i % colors.length];
+
+    light.style.setProperty('--y', y);
+    light.style.setProperty('--rotate', rotate);
+    light.style.setProperty('--radius', radius);
+    light.style.setProperty('--color', color);
+    light.style.animationDelay = Math.random() * 2 + 's';
+
+    tree.appendChild(light);
+}
+
+/* ================= SNOW GENERATION ================= */
+function createSnowflake() {
+    const snow = document.createElement('div');
+    snow.className = 'snowflake';
+    if (Math.random() < 0.4) snow.classList.add('far');
+
+    snow.textContent = '•';
+    snow.style.left = Math.random() * 100 + 'vw';
+
+    const size = Math.random() * 1.5 + 0.4;
+    snow.style.fontSize = size + 'vmin';
+
+    const duration = snow.classList.contains('far')
+        ? Math.random() * 8 + 8
+        : Math.random() * 5 + 4;
+
+    snow.style.animationDuration = duration + 's';
+    snow.style.opacity = Math.random();
+
+    document.body.appendChild(snow);
+    setTimeout(() => snow.remove(), duration * 1000);
+}
+
+setInterval(createSnowflake, 120);
+</script>
+
+</body>
+</html>
