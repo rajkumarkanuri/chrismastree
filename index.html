@@ -152,6 +152,12 @@ body {
     <div class="star">★</div>
 </div>
 
+<!-- Example for a hidden background sound -->
+<audio id="bgMusic" autoplay loop muted>
+  <source src="background.mp3" type="audio/mpeg">
+</audio>
+
+
 <!-- MESSAGE -->
 <div class="message">Merry Christmas</div>
 
@@ -160,6 +166,15 @@ body {
 
 <script>
 /* ================= TREE GENERATION ================= */
+
+const music = document.getElementById("bgMusic");
+
+  // Unmute on first user interaction
+  document.addEventListener("click", () => {
+    music.muted = false;
+    music.volume = 0.2; // soft cinematic volume
+  }, { once: true });
+
 const tree = document.querySelector('.tree');
 const totalLights = 60;
 
