@@ -167,13 +167,23 @@ body {
 <script>
 /* ================= TREE GENERATION ================= */
 
+
 const music = document.getElementById("bgMusic");
 
-  // Unmute on first user interaction
-  document.addEventListener("click", () => {
-    music.muted = false;
-    music.volume = 0.2; // soft cinematic volume
-  }, { once: true });
+function startMusic() {
+  music.volume = 0.3;
+  music.play();
+  document.removeEventListener("touchstart", startMusic);
+  document.removeEventListener("click", startMusic);
+}
+
+// Mobile
+document.addEventListener("touchstart", startMusic, { once: true });
+
+// Desktop
+document.addEventListener("click", startMusic, { once: true });
+
+
 
 const tree = document.querySelector('.tree');
 const totalLights = 60;
